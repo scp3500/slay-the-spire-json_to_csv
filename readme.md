@@ -1,47 +1,32 @@
-------
+# 杀戮尖塔 Mod 卡牌导出工具（Java AST + 本地化 JSON → CSV）
 
-# 杀戮尖塔Mod JSON转CSV程序
+基于 Java AST（`javalang`）直接从杀戮尖塔 Mod 源码仓库提取卡牌数值与本地化描述，导出为 UTF-8-SIG 编码的 CSV（Windows Excel 直接双击打开不乱码）。
 
-## 简介
+## 主要特性
 
-这是一个用于将杀戮尖塔Mod的JSON文件转换为CSV文件的Python程序。使用前请仔细阅读以下说明。
+- **Java AST 解析**：支持类常量（如 `COST`、`ATTACK_DMG`、`UPGRADE_PLUS_DMG`）、构造函数字段传递（如 `this.misc = 4; this.baseMagicNumber = this.misc;`）以及负费用（`-1` → `X`、`-2` → `无法打出`）。
+- **直接指向 Mod 仓库**：自动递归扫描 `main/java/cards/`（或 `src/main/java/cards/`、`data/cards/`）与 `localization/<lang>/*cards*.json`，无需手动复制文件。
+- **准确处理占位符与换行**：链式替换 `!D!`、`!B!`、`!M!`，分离基础描述与 `UPGRADE_DESCRIPTION`，默认自动将 `NL` 转为换行符（可加 `--keep-nl` 保留）。
+- **零 `pandas` 依赖**：仅需 `javalang`，使用 Python 标准库 `csv` 输出，顺带提取卡牌类型与稀有度。
 
-## 使用说明
+## 快速开始
 
-1. **安装依赖：** 在运行程序之前，请确保已安装所需的依赖。
+```bash
+pip install -r requirements.txt
 
-   ```
-   bashCopy code
-   pip install pandas
-   ```
+# 直接指向 Mod 仓库根目录（如 ChthollyMod）
+python export_cards.py --mod-root /path/to/ChthollyMod --lang zhs --output out/cards_zhs.csv
 
-2. **查看输出：** 打开生成的CSV文件，查看转换后的数据。
+# 也可以直接指向旧版 study_json/data 目录
+python export_cards.py --mod-root study_json/data --output out/output.csv
+```
 
-## 注意事项
+## 常用参数
 
-- 请确保输入的JSON文件符合杀戮尖塔Mod的标准格式。
-- 如果程序遇到问题，请检查JSON文件的语法错误或格式是否正确。
-
-------
-
-# For English
-
-## Introduction
-
-This is a Python program designed to convert JSON files from Slay the Spire mods into CSV format. Please read the instructions below before using.
-
-## Instructions
-
-1. **Install Dependencies:** Make sure to install the required dependencies before running the program.
-
-   ```
-   bashCopy code
-   pip install pandas
-   ```
-
-2. **Check the Output:** Open the generated CSV file to review the converted data.
-
-## Notes
-
-- Ensure that the input JSON file adheres to the standard format of Slay the Spire mods.
-- If the program encounters issues, check for syntax errors or verify the correctness of the JSON file.
+| 参数 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--mod-root` | Mod 仓库根目录或包含 `cards/` 与 `*cards*.json` 的目录（必填） | - |
+| `--lang` | 语言目录名，如 `zhs` / `zht` / `eng` | `zhs` |
+| `--json` | 手动指定卡牌本地化 JSON 路径 | 自动查找 |
+| `--output` | 输出 CSV 文件路径 | `out/cards.csv` |
+| `--keep-nl` | 保留原始 `NL` 标记，不转为换行符 | 关闭（自动换行） |
